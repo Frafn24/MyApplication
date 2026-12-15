@@ -18,13 +18,13 @@ fun configValue(propertyKey: String, envKey: String): String =
     localProperties.getProperty(propertyKey) ?: System.getenv(envKey) ?: ""
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "dk.expensesharing.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "dk.expensesharing.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -67,6 +67,11 @@ android {
         abortOnError = true
         checkDependencies = true
     }
+}
+
+// Room writes its schema here on every build, so future migrations can be tested.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
