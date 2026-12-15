@@ -1,4 +1,73 @@
-# MyApplication
+# Expense Sharing
+
+An Android app for sharing expenses in a group (a trip, a shared flat, a dinner).
+Members add what they paid, the app splits it equally, and everyone can see who
+owes whom. It works offline: changes are saved on the phone and uploaded when the
+connection is back.
+
+## Features
+
+- **Account**: sign up, sign in, reset password, and a profile (name, phone,
+  email, notifications). Profile pictures show the person's initials.
+- **Groups**: create a group, invite members by email, see each group's balance
+  and expenses. Admins can add and remove members.
+- **Expenses**: add, edit and delete expenses, split equally between the members
+  you choose (leftover øre go to the first people, so the split always adds up).
+- **Balances**: what you owe and are owed, per person and group, with the
+  expenses behind each balance.
+  - **Pay**: records that you paid someone back, which settles the balance.
+  - **Received**: records that someone paid you.
+  - **Remind**: sends a payment reminder notification (at most once an hour).
+- **Notifications**: new expenses, new members and reminders, in the app and as
+  Android notifications, with an unread badge.
+- **Offline first**: everything is read from a local database. Changes made
+  offline are queued and uploaded in the background; a banner shows when the
+  phone is offline, and unsynced items are marked "Waiting to sync".
+
+A payment is stored as an expense paid by the person who owed the money and split
+only with the person they paid. That cancels the debt with the same balance
+calculation as every other expense, and it shows up in the group's expense list.
+
+## Architecture
+
+MVVM with an offline-first data layer:
+
+```text
+Compose screen  ──>  ViewModel  ──>  Repository  ──>  Room (local database)
+                                                        ^           |
+                                     SyncCoordinator ───┘           v
+                                     (pulls from Supabase)    SyncWorker (WorkManager)
+                                                              uploads queued changes
+```
+
+| Package         | Contents                                                                 |
+| --------------- | ------------------------------------------------------------------------ |
+| `feature/*`     | One folder per screen: the Compose screen and its ViewModel              |
+| `navigation`    | Routes, the nav graph and the bottom bar                                 |
+| `data/model`    | Plain data classes shared by the layers                                  |
+| `data/repository` | Repository interfaces and their Room implementations                   |
+| `data/local`    | Room database, tables (entities) and DAOs                                |
+| `data/remote`   | Supabase client and all server calls (`AppRepository`)                   |
+| `data/sync`     | `SyncWorker` (upload), `SyncCoordinator` (download), equal splits        |
+| `ui`            | Theme, shared components (e.g. `Avatar`) and formatting                  |
+
+- Screens only show state and forward taps; ViewModels hold the screen state as
+  `StateFlow` and call the repositories.
+- Repositories read and write Room only, and mark local changes in the
+  `sync_metadata` table. `SyncWorker` uploads them when there is a network
+  connection, and retries with backoff.
+- `SyncCoordinator` pulls the server's data into Room. A local change waiting for
+  upload is never overwritten by a pull, and uploads and pulls never run at the
+  same time (`SyncLock`).
+- The cache belongs to one account. Signing in as someone else clears it, and
+  signing out warns first if changes have not been uploaded yet.
+
+## Getting started
+
+1. Open the project in Android Studio.
+2. Copy the lines from `local.properties.example` into `local.properties`
+   (see [App configuration](#app-configuration)).
+3. Run the `app` configuration on an emulator or phone (Android 7.0 / API 24 or newer).
 
 ## Development
 
@@ -11,14 +80,21 @@
 | `./gradlew assembleDebug assembleDebugAndroidTest`        | Build the app and the instrumented tests      |
 | `./gradlew connectedDebugAndroidTest`                     | Run instrumented/Compose UI tests on a device |
 
+Unit tests (`app/src/test`) cover amounts, splits, formatting, sign-in validation
+and the auth and Groups ViewModels. Instrumented tests (`app/src/androidTest`) use an
+in-memory Room database and cover the offline sync, payments and the local cache owner.
+
 ### Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request to `master` and every push to
-`master`: ktlint, unit tests, Android Lint, and a debug build of the app and the
-instrumented tests. If a step fails, the reports in `app/build/reports/` are uploaded
-as a workflow artifact. Run the same commands locally before opening a PR.
+`master`:
 
-Instrumented tests need an emulator or device, so CI only builds them.
+- **quality**: ktlint, unit tests, Android Lint, and a debug build of the app and the
+  instrumented tests.
+- **instrumented**: starts an Android emulator and runs the instrumented tests.
+
+If a step fails, the reports in `app/build/reports/` are uploaded as a workflow
+artifact. Run the same commands locally before opening a PR.
 
 ## Supabase Database
 
@@ -65,13 +141,13 @@ down file's contents into it, and push that.
 | Screen                 | Tables / functions                                                                  |
 | ---------------------- | ----------------------------------------------------------------------------------- |
 | Sign up / Login        | `profiles`, `is_username_available()`                                               |
-| Groups                 | `get_my_groups()`                                                                   |
+| Groups                 | `get_my_groups()`, `groups` (`description`)                                         |
 | Create Group           | `groups` (`name`, `description`), `create_group()`, `add_group_member()` (by email) |
 | Manage Members         | `group_members` (`role`), `get_group_members()`, `add_group_member()`, delete rows  |
 | Add Expense            | `create_expense()` (equal split into `expense_splits`)                              |
 | Expense Details / Edit | `get_group_expenses()`, `get_expense_details()`, `update_expense()`, `delete_expense()` (payer only) |
-| Balances               | `get_my_balances()`, `send_payment_reminder()`                                      |
-| Balances → details     | `get_shared_expenses()` (the expenses behind one balance)                           |
+| Balances               | `get_my_balances()`, `send_payment_reminder()`, `create_expense()` (Pay / Received) |
+| Balances → details     | Computed on the phone from the cached expenses                                      |
 | Notifications          | `notifications` (`read_at`, `expense_id`), `mark_notifications_read()`              |
 | Profile                | `profiles` (`full_name`, `phone`, `notifications_enabled`)                          |
 
@@ -89,7 +165,7 @@ your project's values. `local.properties` is git-ignored. Never add a Supabase
 secret key to the app.
 
 Use the shared client `SupabaseProvider.client`
-(`app/src/main/java/com/example/myapplication/data/remote/SupabaseProvider.kt`)
+(`app/src/main/java/dk/expensesharing/app/data/remote/SupabaseProvider.kt`)
 instead of creating new clients.
 
 ### Working with migrations

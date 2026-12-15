@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App logo: a coin split in two halves. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <path
+        android:fillColor="#111827"
+        android:pathData="M26,4 A24,24 0 0,0 26,52 Z" />
+    <path
+        android:fillColor="#4B5563"
+        android:pathData="M30,4 A24,24 0 0,1 30,52 Z" />
+</vector>
