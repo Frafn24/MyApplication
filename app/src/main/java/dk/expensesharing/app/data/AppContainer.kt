@@ -5,11 +5,13 @@ import androidx.core.app.NotificationManagerCompat
 import dk.expensesharing.app.data.local.AppDatabase
 import dk.expensesharing.app.data.local.LocalUserData
 import dk.expensesharing.app.data.network.NetworkMonitor
+import dk.expensesharing.app.data.remote.SupabasePaymentRepository
 import dk.expensesharing.app.data.repository.AuthRepository
 import dk.expensesharing.app.data.repository.BalanceRepository
 import dk.expensesharing.app.data.repository.ExpenseRepository
 import dk.expensesharing.app.data.repository.GroupRepository
 import dk.expensesharing.app.data.repository.NotificationRepository
+import dk.expensesharing.app.data.repository.PaymentRepository
 import dk.expensesharing.app.data.repository.ProfileRepository
 import dk.expensesharing.app.data.repository.RoomBalanceRepository
 import dk.expensesharing.app.data.repository.RoomExpenseRepository
@@ -41,6 +43,7 @@ class AppContainer private constructor(context: Context) {
     val balanceRepository: BalanceRepository = RoomBalanceRepository(database, currentUserId, syncScheduler)
     val notificationRepository: NotificationRepository = RoomNotificationRepository(database, syncScheduler)
     val profileRepository: ProfileRepository = RoomProfileRepository(database, currentUserId, syncScheduler)
+    val paymentRepository: PaymentRepository = SupabasePaymentRepository()
     val syncCoordinator = SyncCoordinator(database, currentUserId)
     val networkMonitor = NetworkMonitor(appContext)
 

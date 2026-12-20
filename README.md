@@ -15,7 +15,9 @@ connection is back.
   you choose (leftover øre go to the first people, so the split always adds up).
 - **Balances**: what you owe and are owed, per person and group, with the
   expenses behind each balance.
-  - **Pay**: records that you paid someone back, which settles the balance.
+  - **Pay**: opens a payment page where you pay by card (Stripe, test mode). The
+    server checks with Stripe that the money was paid, then settles the balance.
+    "I paid another way" still records a MobilePay or cash payment.
   - **Received**: records that someone paid you.
   - **Remind**: sends a payment reminder notification (at most once an hour).
 - **Notifications**: new expenses, new members and reminders, in the app and as
@@ -146,7 +148,8 @@ down file's contents into it, and push that.
 | Manage Members         | `group_members` (`role`), `get_group_members()`, `add_group_member()`, delete rows  |
 | Add Expense            | `create_expense()` (equal split into `expense_splits`)                              |
 | Expense Details / Edit | `get_group_expenses()`, `get_expense_details()`, `update_expense()`, `delete_expense()` (payer only) |
-| Balances               | `get_my_balances()`, `send_payment_reminder()`, `create_expense()` (Pay / Received) |
+| Balances               | `get_my_balances()`, `send_payment_reminder()`, `create_expense()` (Received, paid another way) |
+| Pay (by card)          | Edge Functions `create-payment` and `confirm-payment`, `stripe_payments`, `record_stripe_payment()` |
 | Balances → details     | Computed on the phone from the cached expenses                                      |
 | Notifications          | `notifications` (`read_at`, `expense_id`), `mark_notifications_read()`              |
 | Profile                | `profiles` (`full_name`, `phone`, `notifications_enabled`)                          |
@@ -193,6 +196,33 @@ Requires Docker.
 npx supabase start      # local stack, applies all migrations
 npx supabase db reset   # re-create the local database from the migrations
 ```
+
+### Card payments (Stripe, test mode)
+
+Balances -> Pay opens Stripe's card form. Two Edge Functions in `supabase/functions/`
+do the work, so the Stripe secret key never reaches the app:
+
+1. `create-payment` reads what you owe from `get_my_balances()` (the app can't choose
+   the amount), creates a Stripe PaymentIntent and stores it in `stripe_payments`.
+2. After the card form succeeds, `confirm-payment` asks Stripe whether the payment
+   went through and, if so, records it as a settling expense
+   (`record_stripe_payment()`, once per payment). If the app closes during payment,
+   the next `create-payment` for the same person records it instead of charging again.
+
+Setup, once per Stripe account (switch the Stripe dashboard to **Test mode**):
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env   # fill in sk_test_ / pk_test_ keys
+npx supabase db push --remote                                # adds stripe_payments
+npx supabase secrets set --env-file supabase/functions/.env
+npx supabase functions deploy create-payment
+npx supabase functions deploy confirm-payment
+```
+
+Pay with the test card `4242 4242 4242 4242`, any future date and any CVC
+([more test cards](https://docs.stripe.com/testing)). The functions refuse live keys:
+in live mode the money would go to the app's Stripe account, not to the person who is
+owed. Paying friends for real would need Stripe Connect.
 
 ### Security
 
