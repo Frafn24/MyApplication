@@ -59,6 +59,8 @@ import dk.expensesharing.app.feature.groups.ManageMembersViewModel
 import dk.expensesharing.app.feature.notifications.NotificationTarget
 import dk.expensesharing.app.feature.notifications.NotificationsScreen
 import dk.expensesharing.app.feature.notifications.NotificationsViewModel
+import dk.expensesharing.app.feature.payment.PayRoute
+import dk.expensesharing.app.feature.payment.PayViewModel
 import dk.expensesharing.app.feature.profile.ProfileScreen
 import dk.expensesharing.app.feature.profile.ProfileViewModel
 import dk.expensesharing.app.feature.splash.SplashScreen
@@ -437,7 +439,8 @@ private fun AppNavHost(navController: NavHostController, container: AppContainer
                     totalBalanceText = summary.totalText,
                     groups = summary.groups,
                     onRemind = { vm.remind(it, isOnline) },
-                    onRecordPayment = vm::recordPayment,
+                    onPay = { navController.navigateFrom(entry, Routes.pay(it.groupId, it.userId)) },
+                    onRecordReceived = vm::recordPayment,
                     onEntryClick = {
                         navController.navigateFrom(entry, Routes.sharedExpenses(it.groupId, it.userId))
                     },
@@ -447,6 +450,21 @@ private fun AppNavHost(navController: NavHostController, container: AppContainer
                     message = uiState.message
                 )
             }
+        }
+        composable(Routes.Pay) { entry ->
+            val vm: PayViewModel = viewModel {
+                PayViewModel(
+                    createSavedStateHandle(),
+                    container.balanceRepository,
+                    container.paymentRepository,
+                    refresh = { groupId ->
+                        // Best effort: the server already has the payment.
+                        container.syncCoordinator.syncBalances()
+                        container.syncCoordinator.syncGroupByRemoteId(groupId)
+                    }
+                )
+            }
+            PayRoute(vm = vm, isOnline = isOnline, onBack = { navController.popFrom(entry) })
         }
         composable(Routes.Profile) { entry ->
             val vm: ProfileViewModel = viewModel {

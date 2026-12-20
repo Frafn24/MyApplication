@@ -98,7 +98,11 @@ dependencies {
     implementation(platform(libs.supabase.bom))
     implementation(libs.supabase.auth)
     implementation(libs.supabase.postgrest)
+    implementation(libs.supabase.functions)
     implementation(libs.ktor.client.okhttp)
+
+    // Card payments (Balances -> Pay), test mode. Server side: supabase/functions.
+    implementation(libs.stripe.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

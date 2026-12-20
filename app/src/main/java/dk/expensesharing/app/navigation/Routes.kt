@@ -23,6 +23,9 @@ object Routes {
     // Balances -> "View details": the expenses between you and one person in a group.
     const val SharedExpenses = "balance/{groupId}/{userId}"
 
+    // Balances -> "Pay": pay what you owe one person in a group.
+    const val Pay = "pay/{groupId}/{userId}"
+
     const val GROUP_ID = "groupId"
     const val EXPENSE_ID = "expenseId"
     const val USER_ID = "userId"
@@ -33,4 +36,5 @@ object Routes {
     fun expenseDetails(expenseId: String) = "expense/$expenseId"
     fun editExpense(expenseId: String) = "expense/$expenseId/edit"
     fun sharedExpenses(groupId: String, userId: String) = "balance/$groupId/$userId"
+    fun pay(groupId: String, userId: String) = "pay/$groupId/$userId"
 }

@@ -48,7 +48,10 @@ class BalancesViewModel(private val balanceRepository: BalanceRepository, syncCo
         }
     }
 
-    /** Settles the balance with [entry]'s person: "Pay" (you owe) or "Received" (they owe you). */
+    /**
+     * Settles the balance with [entry]'s person: "Received" (they paid you). "Pay"
+     * has its own screen (PayViewModel), which also offers "I paid another way".
+     */
     fun recordPayment(entry: BalanceEntry) = launchRequest(request) {
         balanceRepository.recordPayment(entry).getOrThrow()
         when (entry.direction) {

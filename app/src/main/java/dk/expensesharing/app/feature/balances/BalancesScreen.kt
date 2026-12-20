@@ -45,15 +45,17 @@ private val TextPrimary = Color(0xFF111827)
 private val TextSecondary = Color(0xFF374151)
 
 /**
- * [onRecordPayment]: "Pay" (you owe them) or "Received" (they paid you). Both
- * settle the balance; the screen asks for confirmation first.
+ * [onPay]: "Pay" (you owe them) opens the Pay screen, where you pay by card.
+ * [onRecordReceived]: "Received" (they paid you) settles the balance after a
+ * confirmation.
  */
 @Composable
 fun BalancesScreen(
     totalBalanceText: String,
     groups: List<GroupBalances>,
     onRemind: (BalanceEntry) -> Unit,
-    onRecordPayment: (BalanceEntry) -> Unit,
+    onPay: (BalanceEntry) -> Unit,
+    onRecordReceived: (BalanceEntry) -> Unit,
     onEntryClick: (BalanceEntry) -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -62,35 +64,27 @@ fun BalancesScreen(
     isLoading: Boolean = false,
     message: String? = null
 ) {
-    var paymentToConfirm by remember { mutableStateOf<BalanceEntry?>(null) }
+    var receivedToConfirm by remember { mutableStateOf<BalanceEntry?>(null) }
 
-    paymentToConfirm?.let { entry ->
-        val youPay = entry.direction == BalanceDirection.YouOwe
+    receivedToConfirm?.let { entry ->
         AlertDialog(
-            onDismissRequest = { paymentToConfirm = null },
-            title = { Text(if (youPay) "Pay ${entry.personName}?" else "Mark as received?") },
+            onDismissRequest = { receivedToConfirm = null },
+            title = { Text("Mark as received?") },
             text = {
-                Text(
-                    if (youPay) {
-                        "Records that you paid ${entry.personName} ${entry.amountText}. " +
-                            "Pay them yourself, e.g. with MobilePay or cash, then confirm here."
-                    } else {
-                        "Records that ${entry.personName} paid you ${entry.amountText}. Your balance is settled."
-                    }
-                )
+                Text("Records that ${entry.personName} paid you ${entry.amountText}. Your balance is settled.")
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        paymentToConfirm = null
-                        onRecordPayment(entry)
+                        receivedToConfirm = null
+                        onRecordReceived(entry)
                     }
                 ) {
-                    Text(if (youPay) "I paid" else "Received")
+                    Text("Received")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { paymentToConfirm = null }) { Text("Cancel") }
+                TextButton(onClick = { receivedToConfirm = null }) { Text("Cancel") }
             }
         )
     }
@@ -156,7 +150,8 @@ fun BalancesScreen(
                     entry = entry,
                     enabled = !isLoading,
                     onRemind = { onRemind(entry) },
-                    onRecordPayment = { paymentToConfirm = entry },
+                    onPay = { onPay(entry) },
+                    onRecordReceived = { receivedToConfirm = entry },
                     onClick = { onEntryClick(entry) }
                 )
                 Spacer(Modifier.height(12.dp))
@@ -173,7 +168,8 @@ private fun BalanceCard(
     entry: BalanceEntry,
     enabled: Boolean,
     onRemind: () -> Unit,
-    onRecordPayment: () -> Unit,
+    onPay: () -> Unit,
+    onRecordReceived: () -> Unit,
     onClick: () -> Unit
 ) {
     val title = when (entry.direction) {
@@ -222,10 +218,10 @@ private fun BalanceCard(
             // Stacked so the name keeps its room on small phones.
             BalanceDirection.OwedToYou -> Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = onRemind, enabled = enabled) { Text("Remind", color = TextPrimary) }
-                TextButton(onClick = onRecordPayment, enabled = enabled) { Text("Received", color = TextPrimary) }
+                TextButton(onClick = onRecordReceived, enabled = enabled) { Text("Received", color = TextPrimary) }
             }
             BalanceDirection.YouOwe -> Button(
-                onClick = onRecordPayment,
+                onClick = onPay,
                 enabled = enabled,
                 shape = RoundedCornerShape(4.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = Color.White)
@@ -255,7 +251,8 @@ private fun BalancesScreenPreview() {
             )
         ),
         onRemind = {},
-        onRecordPayment = {},
+        onPay = {},
+        onRecordReceived = {},
         onEntryClick = {},
         onProfileClick = {},
         myName = "Lucas Barlach"
