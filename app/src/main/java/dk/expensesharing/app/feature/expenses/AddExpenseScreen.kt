@@ -221,6 +221,13 @@ fun AddExpenseScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Optional receipt, high up in the form so it is visible without scrolling.
+            ReceiptAttachment(
+                receiptUri = receiptUri,
+                onReceiptSelected = onReceiptSelected,
+                onRemoveReceipt = onRemoveReceipt
+            )
+
             // Paid by dropdown
             Text(
                 text = "Paid By",
@@ -302,14 +309,6 @@ fun AddExpenseScreen(
                 text = "${splitAmount.toPlainString()} DKK per person",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            ReceiptAttachment(
-                receiptUri = receiptUri,
-                onReceiptSelected = onReceiptSelected,
-                onRemoveReceipt = onRemoveReceipt
             )
 
             Spacer(Modifier.height(16.dp))
