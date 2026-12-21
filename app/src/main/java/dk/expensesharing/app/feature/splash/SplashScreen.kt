@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.splash
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,9 +29,12 @@ import dk.expensesharing.app.R
 import dk.expensesharing.app.data.remote.runCatchingCancellable
 import kotlinx.coroutines.delay
 
-private val LogoBackground = Color(0xFFDCE0E6)
-private val TextPrimary = Color(0xFF111827)
-private val IndicatorTrack = Color(0xFFE5E7EB)
+private val LogoBackground
+    @Composable get() = MaterialTheme.colorScheme.primaryContainer
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val IndicatorTrack
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
 
 /**
  * Shown when the app starts. Asks [checkSignedIn] whether the user is signed in
@@ -61,7 +64,7 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

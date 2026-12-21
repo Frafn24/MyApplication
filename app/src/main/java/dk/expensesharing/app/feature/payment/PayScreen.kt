@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,11 +51,16 @@ import dk.expensesharing.app.ui.components.Avatar
 import dk.expensesharing.app.ui.components.StatusMessage
 import dk.expensesharing.app.ui.theme.ExpenseSharingTheme
 
-private val ButtonBackground = Color(0xFF4B5563)
-private val TextPrimary = Color(0xFF111827)
-private val TextSecondary = Color(0xFF374151)
-private val NoteBackground = Color(0xFFEFF2F6)
-private val SuccessGreen = Color(0xFF15803D)
+private val ButtonBackground
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val TextSecondary
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val NoteBackground
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+private val SuccessGreen
+    @Composable get() = MaterialTheme.colorScheme.primary
 
 /**
  * Balances -> Pay. Shows what the user owes, then opens Stripe's card form
@@ -98,7 +102,7 @@ fun PayScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Row(
                 modifier = Modifier
@@ -214,10 +218,10 @@ private fun PayButton(text: String, busy: Boolean, onClick: () -> Unit) {
         enabled = !busy,
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = RoundedCornerShape(6.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = Color.White)
+        colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = MaterialTheme.colorScheme.onPrimary)
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
         } else {
             Icon(Icons.Filled.CreditCard, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -300,7 +304,7 @@ private fun PayButtonPlain(text: String, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = RoundedCornerShape(6.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = Color.White)
+        colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = MaterialTheme.colorScheme.onPrimary)
     ) {
         Text(text, fontWeight = FontWeight.Bold)
     }

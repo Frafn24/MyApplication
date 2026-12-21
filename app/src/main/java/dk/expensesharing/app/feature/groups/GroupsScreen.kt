@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.groups
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,10 +38,14 @@ import dk.expensesharing.app.data.model.GroupSummary
 import dk.expensesharing.app.ui.components.Avatar
 import dk.expensesharing.app.ui.components.StatusMessage
 
-private val CardBackground = Color(0xFFDCE0E6)
-private val ButtonBackground = Color(0xFF4B5563)
-private val TextPrimary = Color(0xFF111827)
-private val TextSecondary = Color(0xFF374151)
+private val CardBackground
+    @Composable get() = MaterialTheme.colorScheme.surface
+private val ButtonBackground
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val TextSecondary
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 fun GroupsScreen(
@@ -57,7 +61,7 @@ fun GroupsScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -114,7 +118,7 @@ fun GroupsScreen(
                         shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ButtonBackground,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         Icon(

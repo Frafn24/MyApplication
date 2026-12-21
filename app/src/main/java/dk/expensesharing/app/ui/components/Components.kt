@@ -1,5 +1,6 @@
 package dk.expensesharing.app.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -77,8 +77,10 @@ fun StatusMessage(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-private val AvatarBackground = Color(0xFFE5E7EB)
-private val AvatarText = Color(0xFF111827)
+private val AvatarBackground
+    @Composable get() = MaterialTheme.colorScheme.primaryContainer
+private val AvatarText
+    @Composable get() = MaterialTheme.colorScheme.onPrimaryContainer
 
 /**
  * A round profile picture with the person's initials ("Lucas Barlach" -> "LB").

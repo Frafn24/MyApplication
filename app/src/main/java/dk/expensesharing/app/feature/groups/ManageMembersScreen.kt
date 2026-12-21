@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -180,7 +179,7 @@ private fun MemberRow(
                         "Waiting to be added"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (member.isFailed) Color(0xFFB3261E) else Color(0xFF6B7280)
+                    color = if (member.isFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

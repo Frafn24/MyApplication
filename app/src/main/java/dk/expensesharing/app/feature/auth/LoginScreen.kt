@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.auth
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,7 +46,7 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -80,7 +80,7 @@ fun LoginScreen(
         )
 
         TextButton(onClick = onForgotPassword, modifier = Modifier.align(Alignment.End)) {
-            Text("Forgot password?", fontSize = 14.sp, color = Color.Black)
+            Text("Forgot password?", fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         }
 
         uiState.errorMessage?.let {
