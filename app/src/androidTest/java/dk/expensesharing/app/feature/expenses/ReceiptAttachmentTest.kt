@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -47,6 +48,18 @@ class ReceiptAttachmentTest {
     }
 
     @Test
+    fun saveButtonIsFixedAtTheBottomAndVisibleWithoutScrolling() {
+        composeRule.setContent {
+            AddExpenseScreen(members = members, onBack = {}, onAddExpense = {})
+        }
+
+        // Not inside the scrolling form, so it is shown without scrolling to the end.
+        composeRule.onNode(hasText("Add Expense") and hasClickAction()).assertIsDisplayed()
+        // The end of the form can still be scrolled into view above it.
+        composeRule.onNodeWithText(RECEIPT_NOTICE).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun expenseCanBeAddedWithoutReceipt() {
         var saved: ExpenseDraft? = null
         composeRule.setContent {
@@ -56,7 +69,7 @@ class ReceiptAttachmentTest {
         composeRule.onNodeWithText("e.g. Dinner").performTextInput("Dinner")
         composeRule.onNodeWithText("600").performTextInput("300")
         // The title bar also says "Add Expense"; the button is the one with a click action.
-        composeRule.onNode(hasText("Add Expense") and hasClickAction()).performScrollTo().performClick()
+        composeRule.onNode(hasText("Add Expense") and hasClickAction()).performClick()
 
         assertNotNull(saved)
         assertEquals(BigDecimal("300"), saved!!.amount)
@@ -84,7 +97,7 @@ class ReceiptAttachmentTest {
         composeRule.onNodeWithContentDescription("Remove receipt").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Attach receipt (optional)").performScrollTo()
-        composeRule.onNodeWithText("Save Changes").performScrollTo().performClick()
+        composeRule.onNodeWithText("Save Changes").performClick()
         assertEquals("Taxi", saved?.title)
     }
 }

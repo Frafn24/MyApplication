@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dk.expensesharing.app.feature.auth.AuthValidation
 import dk.expensesharing.app.ui.components.Avatar
+import dk.expensesharing.app.ui.components.BottomActionBar
 import dk.expensesharing.app.ui.components.StatusMessage
 
 @Composable
@@ -71,103 +72,109 @@ fun CreateGroupScreen(
         newMember = ""
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Go back"
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                }
-                Text("Create Group", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-
-            Avatar(name = myName, size = 44.dp, onClick = onProfileClick)
-        }
-
-        Spacer(Modifier.height(36.dp))
-
-        Text("Title")
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = title,
-            onValueChange = { title = it },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = { Text("e.g. Summer Trip") }
-        )
-
-        Spacer(Modifier.height(18.dp))
-
-        Text("Description")
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = description,
-            onValueChange = { description = it },
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(112.dp),
-            placeholder = { Text("What is this group for?") }
-        )
-
-        Spacer(Modifier.height(18.dp))
-
-        Text("Group Members")
-        Spacer(Modifier.height(8.dp))
-        members.forEach { member ->
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(member, modifier = Modifier.weight(1f))
-                IconButton(onClick = { members.remove(member) }) {
-                    Icon(Icons.Default.Close, contentDescription = "Remove $member")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Go back"
+                        }
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                    Text("Create Group", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Avatar(name = myName, size = 44.dp, onClick = onProfileClick)
+            }
+
+            Spacer(Modifier.height(36.dp))
+
+            Text("Title")
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("e.g. Summer Trip") }
+            )
+
+            Spacer(Modifier.height(18.dp))
+
+            Text("Description")
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(112.dp),
+                placeholder = { Text("What is this group for?") }
+            )
+
+            Spacer(Modifier.height(18.dp))
+
+            Text("Group Members")
+            Spacer(Modifier.height(8.dp))
+            members.forEach { member ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(member, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { members.remove(member) }) {
+                        Icon(Icons.Default.Close, contentDescription = "Remove $member")
+                    }
                 }
             }
+            OutlinedTextField(
+                value = newMember,
+                onValueChange = { newMember = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Email address") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { addMember() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = AuthValidation.isValidEmail(newMember)
+            ) {
+                Text("+ Add Member")
+            }
+
+            Spacer(Modifier.height(12.dp))
         }
-        OutlinedTextField(
-            value = newMember,
-            onValueChange = { newMember = it },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = { Text("Email address") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-        )
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = { addMember() },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = AuthValidation.isValidEmail(newMember)
-        ) {
-            Text("+ Add Member")
-        }
 
-        Spacer(Modifier.height(24.dp))
+        // Fixed below the form, so the form scrolls above it and nothing ends up behind it.
+        BottomActionBar(horizontalPadding = 16.dp) {
+            message?.let { StatusMessage(it) }
 
-        message?.let { StatusMessage(it) }
-
-        Button(
-            onClick = {
-                // A member typed but not yet added is included too.
-                addMember()
-                onCreateGroup(title, description, members.toList())
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = title.isNotBlank() && !isLoading
-        ) {
-            Text("Create Group")
+            Button(
+                onClick = {
+                    // A member typed but not yet added is included too.
+                    addMember()
+                    onCreateGroup(title, description, members.toList())
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = title.isNotBlank() && !isLoading
+            ) {
+                Text("Create Group")
+            }
         }
     }
 }

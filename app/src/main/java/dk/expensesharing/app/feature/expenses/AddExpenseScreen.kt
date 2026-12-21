@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dk.expensesharing.app.ui.components.BottomActionBar
 import dk.expensesharing.app.ui.components.StatusMessage
 import dk.expensesharing.app.ui.theme.ExpenseSharingTheme
 import java.math.BigDecimal
@@ -134,6 +135,39 @@ fun AddExpenseScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+            }
+        },
+        // Fixed below the form, so the form scrolls above it and nothing ends up behind it.
+        bottomBar = {
+            BottomActionBar {
+                message?.let { StatusMessage(it) }
+
+                Button(
+                    onClick = {
+                        if (validForm) {
+                            onAddExpense(
+                                ExpenseDraft(
+                                    title = title.trim(),
+                                    amount = amount!!,
+                                    paidBy = paidBy,
+                                    splitBetween = members.map { it.id }.filter {
+                                        it in selectedMembers
+                                    }
+                                )
+                            )
+                        }
+                    },
+                    enabled = validForm,
+                    shape = RectangleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = buttonText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -278,39 +312,7 @@ fun AddExpenseScreen(
                 onRemoveReceipt = onRemoveReceipt
             )
 
-            Spacer(Modifier.height(8.dp))
-
-            message?.let { StatusMessage(it) }
-
-            // Add expense button
-            Button(
-                onClick = {
-                    if (validForm) {
-                        onAddExpense(
-                            ExpenseDraft(
-                                title = title.trim(),
-                                amount = amount!!,
-                                paidBy = paidBy,
-                                splitBetween = members.map { it.id }.filter {
-                                    it in selectedMembers
-                                }
-                            )
-                        )
-                    }
-                },
-                enabled = validForm,
-                shape = RectangleShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Text(
-                    text = buttonText,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
