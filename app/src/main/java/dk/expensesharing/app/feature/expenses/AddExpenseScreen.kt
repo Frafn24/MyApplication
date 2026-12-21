@@ -1,6 +1,7 @@
 
 package dk.expensesharing.app.feature.expenses
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ data class ExpenseDraft(val title: String, val amount: BigDecimal, val paidBy: S
 /**
  * Used both to add an expense and, with [initial], to edit one.
  * [defaultPayerId] is preselected as payer for a new expense (normally the signed-in user).
+ * [receiptUri] is an optional receipt image, shown as a preview only (see [ReceiptAttachment]).
  */
 @Composable
 fun AddExpenseScreen(
@@ -65,7 +67,11 @@ fun AddExpenseScreen(
     screenTitle: String = "Add Expense",
     buttonText: String = "Add Expense",
     isLoading: Boolean = false,
-    message: String? = null
+    message: String? = null,
+    // Optional, preview only: not part of the draft and never saved or synchronised.
+    receiptUri: Uri? = null,
+    onReceiptSelected: (Uri) -> Unit = {},
+    onRemoveReceipt: () -> Unit = {}
 ) {
     var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var amountText by remember(initial) {
@@ -262,6 +268,14 @@ fun AddExpenseScreen(
                 text = "${splitAmount.toPlainString()} DKK per person",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            ReceiptAttachment(
+                receiptUri = receiptUri,
+                onReceiptSelected = onReceiptSelected,
+                onRemoveReceipt = onRemoveReceipt
             )
 
             Spacer(Modifier.height(8.dp))

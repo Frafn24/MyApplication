@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.expenses
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +28,9 @@ data class ExpenseFormUiState(
     val isSaving: Boolean = false,
     val message: String? = null,
     // True once saved; the screen then closes.
-    val saved: Boolean = false
+    val saved: Boolean = false,
+    // Optional receipt image, preview only. Kept while the form is open, but never saved or synchronised.
+    val receiptUri: Uri? = null
 )
 
 /**
@@ -86,6 +89,10 @@ class AddExpenseViewModel(
             onFailure = { error -> _uiState.update { it.copy(loadError = error.toUserMessage()) } }
         )
     }
+
+    fun selectReceipt(uri: Uri) = _uiState.update { it.copy(receiptUri = uri) }
+
+    fun removeReceipt() = _uiState.update { it.copy(receiptUri = null) }
 
     fun save(draft: ExpenseDraft) = launchRequest(request) {
         val expense = Expense(
