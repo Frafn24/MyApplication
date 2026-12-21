@@ -1,5 +1,6 @@
 package dk.expensesharing.app.navigation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -16,15 +17,18 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val Selected = Color(0xFF111827)
-private val SelectedIndicator = Color(0xFFDCE0E6)
-private val Unselected = Color(0xFF9CA3AF)
-private val Divider = Color(0xFFE5E7EB)
+private val Selected
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val SelectedIndicator
+    @Composable get() = MaterialTheme.colorScheme.primaryContainer
+private val Unselected
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val Divider
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
 
 /** The main screens reachable from the bottom bar on every signed-in screen. */
 enum class BottomTab(val route: String, val label: String, val icon: ImageVector) {
@@ -53,7 +57,7 @@ fun AppBottomBar(
 ) {
     Column(modifier) {
         HorizontalDivider(color = Divider)
-        NavigationBar(containerColor = Color.White) {
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
             BottomTab.entries.forEach { tab ->
                 val isSelected = tab == selected
                 NavigationBarItem(
@@ -80,7 +84,7 @@ fun AppBottomBar(
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Selected,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         selectedTextColor = Selected,
                         indicatorColor = SelectedIndicator,
                         unselectedIconColor = Unselected,

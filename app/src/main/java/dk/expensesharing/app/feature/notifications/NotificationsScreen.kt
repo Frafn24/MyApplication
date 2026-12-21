@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.notifications
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -27,9 +27,12 @@ import dk.expensesharing.app.data.model.AppNotification
 import dk.expensesharing.app.ui.components.Avatar
 import dk.expensesharing.app.ui.components.StatusMessage
 
-private val CardBackground = Color(0xFFDCE0E6)
-private val TextPrimary = Color(0xFF111827)
-private val TextSecondary = Color(0xFF374151)
+private val CardBackground
+    @Composable get() = MaterialTheme.colorScheme.surface
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val TextSecondary
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 fun NotificationsScreen(
@@ -44,7 +47,7 @@ fun NotificationsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {

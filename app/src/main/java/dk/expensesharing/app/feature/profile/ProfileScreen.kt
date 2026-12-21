@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,9 +44,12 @@ import androidx.compose.ui.unit.sp
 import dk.expensesharing.app.ui.components.Avatar
 import dk.expensesharing.app.ui.components.StatusMessage
 
-private val TextPrimary = Color(0xFF111827)
-private val FieldBorder = Color(0xFFD1D5DB)
-private val ButtonBackground = Color(0xFFDCE0E6)
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val FieldBorder
+    @Composable get() = MaterialTheme.colorScheme.outline
+private val ButtonBackground
+    @Composable get() = MaterialTheme.colorScheme.primary
 
 data class UserProfile(
     val name: String,
@@ -113,7 +115,7 @@ fun ProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
@@ -165,10 +167,10 @@ fun ProfileScreen(
                     if (enabled && !systemNotificationsAllowed) onAllowSystemNotifications()
                 },
                 colors = SwitchDefaults.colors(
-                    checkedTrackColor = TextPrimary,
-                    uncheckedBorderColor = TextPrimary,
-                    uncheckedThumbColor = TextPrimary,
-                    uncheckedTrackColor = Color.White
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -200,7 +202,7 @@ fun ProfileScreen(
             shape = RoundedCornerShape(2.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = ButtonBackground,
-                contentColor = TextPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
             Text("Save Changes", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -215,7 +217,7 @@ fun ProfileScreen(
                     "Waiting to sync"
                 },
                 fontSize = 12.sp,
-                color = if (profile.syncFailed) Color(0xFFB3261E) else Color(0xFF6B7280),
+                color = if (profile.syncFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }

@@ -1,5 +1,6 @@
 package dk.expensesharing.app.feature.balances
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,10 +39,14 @@ import dk.expensesharing.app.data.model.GroupBalances
 import dk.expensesharing.app.ui.components.Avatar
 import dk.expensesharing.app.ui.components.StatusMessage
 
-private val CardBackground = Color(0xFFDCE0E6)
-private val ButtonBackground = Color(0xFF4B5563)
-private val TextPrimary = Color(0xFF111827)
-private val TextSecondary = Color(0xFF374151)
+private val CardBackground
+    @Composable get() = MaterialTheme.colorScheme.surface
+private val ButtonBackground
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val TextPrimary
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+private val TextSecondary
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 /**
  * [onPay]: "Pay" (you owe them) opens the Pay screen, where you pay by card.
@@ -92,7 +96,7 @@ fun BalancesScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
@@ -199,7 +203,11 @@ private fun BalanceCard(
             Text(
                 text = entry.amountText,
                 fontSize = 14.sp,
-                color = TextSecondary
+                fontWeight = FontWeight.Bold,
+                color = when (entry.direction) {
+                    BalanceDirection.OwedToYou -> MaterialTheme.colorScheme.primary
+                    BalanceDirection.YouOwe -> MaterialTheme.colorScheme.error
+                }
             )
             if (entry.isPending) {
                 Spacer(Modifier.height(4.dp))
@@ -210,7 +218,7 @@ private fun BalanceCard(
                         "Reminder queued"
                     },
                     fontSize = 12.sp,
-                    color = if (entry.isFailed) Color(0xFFB3261E) else Color(0xFF6B7280)
+                    color = if (entry.isFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -224,7 +232,7 @@ private fun BalanceCard(
                 onClick = onPay,
                 enabled = enabled,
                 shape = RoundedCornerShape(4.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = ButtonBackground, contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
                 Text("Pay", fontWeight = FontWeight.Bold)
             }
