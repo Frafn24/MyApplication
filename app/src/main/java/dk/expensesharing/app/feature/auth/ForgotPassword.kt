@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dk.expensesharing.app.ui.components.AuthTextField
+import dk.expensesharing.app.ui.components.FullHeightScrollColumn
 import dk.expensesharing.app.ui.components.PrimaryButton
 import dk.expensesharing.app.ui.components.StatusMessage
 
@@ -39,9 +39,9 @@ fun ForgotPasswordScreen(
     LaunchedEffect(uiState.emailSent) {
         if (uiState.emailSent) onEmailSent()
     }
-    Column(
+    // Scrolls when the keyboard is open or the phone is small, so Send Email stays reachable.
+    FullHeightScrollColumn(
         modifier = Modifier
-            .fillMaxSize()
             .background(Color.White)
             .padding(horizontal = 24.dp)
     ) {

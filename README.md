@@ -13,6 +13,12 @@ connection is back.
   and expenses. Admins can add and remove members.
 - **Expenses**: add, edit and delete expenses, split equally between the members
   you choose (leftover øre go to the first people, so the split always adds up).
+  - **Receipt (optional, preview only)**: on Add Expense and Edit Expense you
+    can pick a receipt image with the Android Photo Picker, see a small preview,
+    and replace or remove it. The receipt is kept only while the form is open:
+    it is **not** saved on the phone, uploaded to Supabase or synchronised, and
+    the expense is saved exactly as before (with or without a receipt). Persistent
+    receipt storage, uploads, syncing and OCR are outside the current implementation.
 - **Balances**: what you owe and are owed, per person and group, with the
   expenses behind each balance.
   - **Pay**: opens a payment page where you pay by card (Stripe, test mode). The
@@ -82,9 +88,11 @@ Compose screen  ──>  ViewModel  ──>  Repository  ──>  Room (local da
 | `./gradlew assembleDebug assembleDebugAndroidTest`        | Build the app and the instrumented tests      |
 | `./gradlew connectedDebugAndroidTest`                     | Run instrumented/Compose UI tests on a device |
 
-Unit tests (`app/src/test`) cover amounts, splits, formatting, sign-in validation
-and the auth and Groups ViewModels. Instrumented tests (`app/src/androidTest`) use an
-in-memory Room database and cover the offline sync, payments and the local cache owner.
+Unit tests (`app/src/test`) cover amounts, splits, formatting, sign-in validation,
+receipt preview sizing and the auth and Groups ViewModels. Instrumented tests
+(`app/src/androidTest`) use an in-memory Room database and cover the offline sync,
+payments and the local cache owner, plus Compose UI tests for the auth screens and the
+optional receipt on the expense form.
 
 ### Continuous integration
 

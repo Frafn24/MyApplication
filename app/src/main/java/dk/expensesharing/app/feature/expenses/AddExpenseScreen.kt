@@ -1,6 +1,7 @@
 
 package dk.expensesharing.app.feature.expenses
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dk.expensesharing.app.ui.components.BottomActionBar
 import dk.expensesharing.app.ui.components.StatusMessage
 import dk.expensesharing.app.ui.theme.ExpenseSharingTheme
 import java.math.BigDecimal
@@ -53,6 +55,7 @@ data class ExpenseDraft(val title: String, val amount: BigDecimal, val paidBy: S
 /**
  * Used both to add an expense and, with [initial], to edit one.
  * [defaultPayerId] is preselected as payer for a new expense (normally the signed-in user).
+ * [receiptUri] is an optional receipt image, shown as a preview only (see [ReceiptAttachment]).
  */
 @Composable
 fun AddExpenseScreen(
@@ -65,7 +68,11 @@ fun AddExpenseScreen(
     screenTitle: String = "Add Expense",
     buttonText: String = "Add Expense",
     isLoading: Boolean = false,
-    message: String? = null
+    message: String? = null,
+    // Optional, preview only: not part of the draft and never saved or synchronised.
+    receiptUri: Uri? = null,
+    onReceiptSelected: (Uri) -> Unit = {},
+    onRemoveReceipt: () -> Unit = {}
 ) {
     var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var amountText by remember(initial) {
@@ -129,6 +136,39 @@ fun AddExpenseScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
+        },
+        // Fixed below the form, so the form scrolls above it and nothing ends up behind it.
+        bottomBar = {
+            BottomActionBar {
+                message?.let { StatusMessage(it) }
+
+                Button(
+                    onClick = {
+                        if (validForm) {
+                            onAddExpense(
+                                ExpenseDraft(
+                                    title = title.trim(),
+                                    amount = amount!!,
+                                    paidBy = paidBy,
+                                    splitBetween = members.map { it.id }.filter {
+                                        it in selectedMembers
+                                    }
+                                )
+                            )
+                        }
+                    },
+                    enabled = validForm,
+                    shape = RectangleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = buttonText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
     ) { innerPadding ->
 
@@ -179,6 +219,13 @@ fun AddExpenseScreen(
                 singleLine = true,
                 shape = RectangleShape,
                 modifier = Modifier.fillMaxWidth()
+            )
+
+            // Optional receipt, high up in the form so it is visible without scrolling.
+            ReceiptAttachment(
+                receiptUri = receiptUri,
+                onReceiptSelected = onReceiptSelected,
+                onRemoveReceipt = onRemoveReceipt
             )
 
             // Paid by dropdown
@@ -264,39 +311,7 @@ fun AddExpenseScreen(
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(8.dp))
-
-            message?.let { StatusMessage(it) }
-
-            // Add expense button
-            Button(
-                onClick = {
-                    if (validForm) {
-                        onAddExpense(
-                            ExpenseDraft(
-                                title = title.trim(),
-                                amount = amount!!,
-                                paidBy = paidBy,
-                                splitBetween = members.map { it.id }.filter {
-                                    it in selectedMembers
-                                }
-                            )
-                        )
-                    }
-                },
-                enabled = validForm,
-                shape = RectangleShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Text(
-                    text = buttonText,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }

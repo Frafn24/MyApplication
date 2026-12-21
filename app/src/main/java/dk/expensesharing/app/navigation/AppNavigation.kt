@@ -352,7 +352,10 @@ private fun AppNavHost(navController: NavHostController, container: AppContainer
                         onBack = { navController.popFrom(entry) },
                         onAddExpense = vm::save,
                         isLoading = uiState.isSaving,
-                        message = uiState.message
+                        message = uiState.message,
+                        receiptUri = uiState.receiptUri,
+                        onReceiptSelected = vm::selectReceipt,
+                        onRemoveReceipt = vm::removeReceipt
                     )
                 }
             }

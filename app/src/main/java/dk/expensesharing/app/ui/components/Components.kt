@@ -3,13 +3,21 @@ package dk.expensesharing.app.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -75,6 +83,50 @@ fun StatusMessage(text: String, modifier: Modifier = Modifier) {
         fontSize = 12.sp,
         textAlign = TextAlign.Center
     )
+}
+
+/**
+ * The bottom of a form, fixed below its scrolling content: the main button (and its
+ * status message) are always visible, and the form scrolls above them instead of
+ * being hidden behind them. Use as a Scaffold's bottomBar.
+ */
+@Composable
+fun BottomActionBar(
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 28.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier.fillMaxWidth()) {
+        HorizontalDivider()
+        Column(
+            modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 12.dp),
+            content = content
+        )
+    }
+}
+
+/**
+ * Fills the screen like a plain Column (so weight() spacers still push content to the
+ * bottom), but scrolls when the content does not fit, e.g. on a small phone or while
+ * the keyboard is open. [modifier] is applied to the column inside the scroll area.
+ */
+@Composable
+fun FullHeightScrollColumn(
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .then(modifier),
+            horizontalAlignment = horizontalAlignment,
+            content = content
+        )
+    }
 }
 
 private val AvatarBackground = Color(0xFFE5E7EB)
